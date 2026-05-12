@@ -6,12 +6,12 @@ A fork of [`@sveltejs/vite-plugin-svelte-inspector`](https://github.com/sveltejs
 
 The stock Svelte Inspector lets you click any element in the browser to open its source file in your editor. This fork keeps that behavior and adds:
 
-- **Ctrl+click** (or Cmd+click on macOS) on an element → adds `file:line:column` to a floating collector panel.
-- A small badge appears next to the Svelte logo showing how many paths are collected.
-- Click the badge to open the panel: list of collected paths, remove individual entries, **Copy all** button.
+- **"+ Coletar" button** (always visible, next to the Svelte logo): click it once to enter **collector mode**, then click any element on the page to add its `file:line:column` to the list. No keyboard shortcut needed. Click the button again to exit.
+- **Ctrl+click** (or Cmd+click on macOS) on an element with the inspector active → also adds `file:line:column` to the list. Use this if you prefer the keyboard-modifier flow over the dedicated button.
+- A small badge appears showing how many paths are collected. Click it to open the panel: list of collected paths, remove individual entries, **Copy all** button.
 - Paste the copied list into a Claude Code prompt (or any other AI terminal/tool) to tell the model exactly which files to edit and where.
 
-Regular click still opens the file in your editor — original behavior is preserved.
+Regular click (no modifier, no collector mode) still opens the file in your editor — original behavior is preserved.
 
 ## Install
 

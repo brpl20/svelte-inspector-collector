@@ -1,6 +1,6 @@
 {
 	"name": "svelte-inspector-collector",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Fork of @sveltejs/vite-plugin-svelte-inspector that lets you Ctrl+click elements to collect file:line:column paths into a floating panel and copy them all for pasting into AI prompts (Claude Code, etc.).",
 	"type": "module",
 	"main": "./plugin.js",

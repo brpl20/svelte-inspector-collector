@@ -40,6 +40,8 @@
 	let show_collector = $state(false);
 	let copy_feedback = $state('');
 	let next_id = 1;
+	// FORK: collector mode — when on, any click collects (no modifier needed).
+	let collector_mode = $state(false);
 
 	let show_toggle = $derived(
 		options.showToggleButton === 'always' || (options.showToggleButton === 'active' && enabled)
@@ -170,8 +172,9 @@
 
 	function open_editor(e) {
 		if (!file_loc) return;
-		// FORK: Ctrl+click collects instead of opening editor
-		if (e.ctrlKey || e.metaKey) {
+		// FORK: collector mode → any click collects (no modifier).
+		// FORK: otherwise, Ctrl/Cmd+click also collects.
+		if (collector_mode || e.ctrlKey || e.metaKey) {
 			stop(e);
 			collect_current();
 			return;
@@ -181,6 +184,17 @@
 		has_opened = true;
 		if (options.holdMode && is_holding()) {
 			disable();
+		}
+	}
+
+	// FORK: toggle the standalone collector button — enables inspector AND collector mode.
+	function toggle_collector_mode() {
+		if (collector_mode) {
+			collector_mode = false;
+			disable();
+		} else {
+			collector_mode = true;
+			if (!enabled) enable();
 		}
 	}
 
@@ -317,6 +331,7 @@
 		enabled = false;
 		has_opened = false;
 		hold_start_ts = null;
+		collector_mode = false;
 		const b = document.body;
 		listeners(b, enabled);
 		if (options.customStyles) {
@@ -383,6 +398,17 @@
 	></button>
 {/if}
 
+<!-- FORK: standalone collector-mode button — always visible, independent of Ctrl+Shift+X. -->
+<button
+	id="svelte-inspector-collector-toggle"
+	class:active={collector_mode}
+	onclick={toggle_collector_mode}
+	aria-label={collector_mode ? 'desativar modo coleta' : 'ativar modo coleta'}
+	title={collector_mode ? 'Modo coleta ATIVO — clique em elementos para adicionar' : 'Ativar modo coleta de paths'}
+>
+	{collector_mode ? '● COLETANDO' : '+ Coletar'}
+</button>
+
 {#if collected.length > 0}
 	<button
 		id="svelte-inspector-collector-badge"
@@ -419,7 +445,9 @@
 			</button>
 			<button class="collector-btn" onclick={clear_collected}>Limpar</button>
 		</div>
-		<div class="collector-hint">Ctrl+click em um elemento para adicionar</div>
+		<div class="collector-hint">
+			Clique "+ Coletar" e depois nos elementos — ou Ctrl/Cmd+click com inspector ativo
+		</div>
 	</div>
 {/if}
 
@@ -491,7 +519,7 @@
 	#svelte-inspector-collector-badge {
 		all: unset;
 		position: fixed;
-		right: 48px;
+		right: 150px;
 		bottom: 8px;
 		height: 32px;
 		min-width: 32px;
@@ -514,6 +542,44 @@
 	}
 	#svelte-inspector-collector-badge:hover {
 		background-color: #d93400;
+	}
+
+	/* FORK: standalone collector-mode toggle button */
+	#svelte-inspector-collector-toggle {
+		all: unset;
+		position: fixed;
+		right: 48px;
+		bottom: 8px;
+		height: 32px;
+		padding: 0 12px;
+		border-radius: 8px;
+		border: 1px solid #ff3e00;
+		background-color: white;
+		color: #ff3e00;
+		font-family:
+			ui-monospace,
+			SFMono-Regular,
+			Menlo,
+			monospace;
+		font-size: 12px;
+		font-weight: bold;
+		line-height: 32px;
+		cursor: pointer;
+		z-index: 999999;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+		user-select: none;
+	}
+	#svelte-inspector-collector-toggle:hover {
+		background-color: #fff4f0;
+	}
+	#svelte-inspector-collector-toggle.active {
+		background-color: #ff3e00;
+		color: white;
+		animation: svelte-inspector-pulse 1.4s ease-in-out infinite;
+	}
+	@keyframes svelte-inspector-pulse {
+		0%, 100% { box-shadow: 0 2px 8px rgba(255, 62, 0, 0.4); }
+		50% { box-shadow: 0 2px 16px rgba(255, 62, 0, 0.8); }
 	}
 
 	#svelte-inspector-collector-panel {
